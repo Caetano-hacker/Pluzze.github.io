@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo Puzzle</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:Arial, sans-serif;
+    }
+
+    body{
+        background:#111827;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+        flex-direction:column;
+        color:white;
+    }
+
+    h1{
+        margin-bottom:20px;
+    }
+
+    .puzzle{
+        width:320px;
+        height:320px;
+        display:grid;
+        grid-template-columns:repeat(4, 1fr);
+        grid-template-rows:repeat(4, 1fr);
+        gap:5px;
+    }
+
+    .bloco{
+        background:#3b82f6;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        font-size:2rem;
+        font-weight:bold;
+        border-radius:10px;
+        cursor:pointer;
+        transition:0.2s;
+    }
+
+    .bloco:hover{
+        transform:scale(1.05);
+    }
+
+    .vazio{
+        background:transparent;
+        cursor:default;
+    }
+
+    button{
+        margin-top:20px;
+        padding:12px 25px;
+        border:none;
+        border-radius:10px;
+        background:#10b981;
+        color:white;
+        font-size:1rem;
+        cursor:pointer;
+    }
+</style>
+</head>
+<body>
+
+<h1>🧩 Puzzle Game</h1>
+
+<div class="puzzle" id="puzzle"></div>
+
+<button onclick="embaralhar()">Misturar</button>
+
+<script>
+    const puzzle = document.getElementById("puzzle");
+
+    let numeros = [
+        1,2,3,4,
+        5,6,7,8,
+        9,10,11,12,
+        13,14,15,""
+    ];
+
+    function criarPuzzle(){
+        puzzle.innerHTML = "";
+
+        numeros.forEach((numero, index) => {
+            const bloco = document.createElement("div");
+
+            bloco.classList.add("bloco");
+
+            if(numero === ""){
+                bloco.classList.add("vazio");
+            }
+
+            bloco.innerText = numero;
+
+            bloco.addEventListener("click", () => mover(index));
+
+            puzzle.appendChild(bloco);
+        });
+    }
+
+    function mover(index){
+        const vazio = numeros.indexOf("");
+
+        const movimentos = [
+            vazio - 1,
+            vazio + 1,
+            vazio - 4,
+            vazio + 4
+        ];
+
+        if(movimentos.includes(index)){
+            [numeros[index], numeros[vazio]] =
+            [numeros[vazio], numeros[index]];
+
+            criarPuzzle();
+
+            verificarVitoria();
+        }
+    }
+
+    function embaralhar(){
+        numeros.sort(() => Math.random() - 0.5);
+        criarPuzzle();
+    }
+
+    function verificarVitoria(){
+        const certo = [
+            1,2,3,4,
+            5,6,7,8,
+            9,10,11,12,
+            13,14,15,""
+        ];
+
+        if(JSON.stringify(numeros) === JSON.stringify(certo)){
+            setTimeout(() => {
+                alert("🎉 Você venceu!");
+            }, 100);
+        }
+    }
+
+    criarPuzzle();
+</script>
+
+</body>
+</html>
